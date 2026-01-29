@@ -1,0 +1,45 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  # MicroProfile Metrics - app-authors
+  - job_name: 'authors-app'
+    scrape_interval: 10s
+    metrics_path: '/q/metrics'
+    static_configs:
+      - targets: ['authors:8080']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'app-authors'
+
+  # MicroProfile Metrics - app-books
+  - job_name: 'books-app'
+    scrape_interval: 10s
+    metrics_path: '/q/metrics'
+    static_configs:
+      - targets: ['books:8070']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'app-books'
+
+  # Spring Boot Actuator Metrics - app-customers
+  - job_name: 'customers-app'
+    scrape_interval: 10s
+    metrics_path: '/api/actuator/prometheus'
+    static_configs:
+      - targets: ['customers:8080']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'app-customers'
+
+  - job_name: 'proxy'
+    static_configs:
+      - targets: [ 'proxy:8082' ]
+
+  - job_name: postgres
+    static_configs:
+      - targets: [ 'postgres-exporter:9187' ]
